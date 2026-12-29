@@ -59,10 +59,10 @@
     {"name":"Military Times","desk":"geo","url":"https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml"},
 
     {"name":"Phys.org","desk":"science","tag":"Materials Science","days":7,"url":"https://phys.org/rss-feed/chemistry-news/materials-science/"},
-    {"name":"ScienceDaily","desk":"science","tag":"Materials Science","days":7,"url":"https://www.sciencedaily.com/rss/matter_energy/materials_science.xml"},
+    {"name":"ScienceDaily","desk":"science","days":7,"url":"https://www.sciencedaily.com/rss/matter_energy/materials_science.xml"},
     {"name":"MIT News","desk":"science","tag":"Materials Science","days":7,"url":"https://news.mit.edu/rss/topic/materials-science-and-engineering"},
-    {"name":"AZoM","desk":"science","tag":"Materials Science","days":7,"url":"https://www.azom.com/syndication.axd?format=rss"},
-    {"name":"Nanowerk","desk":"science","tag":"Materials Science","days":7,"url":"https://www.nanowerk.com/nwfeedcomplete.xml"},
+    {"name":"AZoM","desk":"science","days":7,"url":"https://www.azom.com/syndication.axd?format=rss"},
+    {"name":"Nanowerk","desk":"science","days":7,"url":"https://www.nanowerk.com/nwfeedcomplete.xml"},
     {"name":"MIT News","desk":"science","tag":"Mechanical Design","days":7,"url":"https://news.mit.edu/rss/topic/mechanical-engineering"},
     {"name":"Machine Design","desk":"science","tag":"Mechanical Design","days":7,"url":"https://www.machinedesign.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D"},
     {"name":"3D Printing Industry","desk":"science","tag":"Mechanical Design","days":7,"url":"https://3dprintingindustry.com/feed/"},

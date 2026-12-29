@@ -88,7 +88,7 @@ const built = buildStories(items).filter(s => s.d.length || s.g.length).sort((x,
 const count = {}, stories = [];
 for (const s of built) {
   const keys = [...s.d.map(d => "d:" + d), ...s.g.map(g => "g:" + g)];
-  if (keys.some(k => (count[k] || 0) < (k[0] === "d" ? PER_DESK : 14))) { stories.push(s); keys.forEach(k => count[k] = (count[k] || 0) + 1); }
+  if (keys.some(k => (count[k] || 0) < (k[0] === "d" ? PER_DESK : 20))) { stories.push(s); keys.forEach(k => count[k] = (count[k] || 0) + 1); }
 }
 for (const s of stories) { s.a = s.a.slice(0, 14); s.b = s.b.slice(0, 4); }
 const good = raw.quotes.filter(q => !q.err);

@@ -8,7 +8,7 @@ There is no generated text. Summaries are the publishers' own sentences, stories
 
 ## How it stays current
 
-1. **Collector.** `.github/workflows/update-news.yml` runs three times an hour. `scripts/fetch-news.mjs` reads about 75 publisher feeds, searches Google News for each tag in `config/tags.json`, and fetches market prices, rocket launches and news videos. The result replaces the single commit on the `news-data` branch.
+1. **Collector.** `.github/workflows/update-news.yml` runs three times an hour. `scripts/fetch-news.mjs` reads about 85 publisher feeds, searches Google News for each tag in `config/tags.json` (including wars, materials science and mechanical design), and fetches market prices, rocket launches and news videos. The result replaces the single commit on the `news-data` branch.
 2. **Page.** The page loads that snapshot, then asks the sources that allow it (New York Times, CNBC, Wired, DW, MarketWatch, WSJ, NASA, Hacker News, Spaceflight News, CoinGecko) directly. It checks again every 5 minutes and whenever you press refresh.
 
 If nothing can be reached, the page says so. It never shows sample stories.
