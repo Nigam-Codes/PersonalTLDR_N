@@ -1,9 +1,12 @@
 {
-  "_help": "The scheduled job searches Google News for each tag below. Add any word or phrase, commit, and it is collected on the next run.",
+  "_help": "The scheduled job searches Google News for each tag below. Add any word or phrase, commit, and it is collected on the next run. Use {\"tag\", \"search\"} when the search should be wider than the tag itself.",
   "tags": [
     "OpenAI", "Anthropic", "NVIDIA", "Tesla", "Apple", "Microsoft", "Google", "Meta", "Amazon", "SpaceX", "AMD", "TSMC", "Intel",
     "AI Agents", "Humanoids", "Robotics", "Self-Driving", "Semiconductors", "Data Centers", "Quantum", "Cybersecurity",
     "Defense", "Drones", "Fusion", "Nuclear", "Batteries", "EVs", "Oil", "Bitcoin", "Ethereum", "Fed", "IPO", "Tariffs",
-    "Biotech", "Space", "Climate", "Gaming", "Anime", "Open Source", "Huawei", "DeepSeek"
+    "Biotech", "Space", "Climate", "Gaming", "Anime", "Open Source", "Huawei", "DeepSeek",
+    {"tag": "Wars", "search": "war OR ceasefire OR airstrike OR \"front line\""},
+    {"tag": "Materials Science", "search": "\"materials science\" OR \"new material\" OR metamaterial OR graphene OR alloy"},
+    {"tag": "Mechanical Design", "search": "\"mechanical engineering\" OR \"mechanical design\" OR \"additive manufacturing\""}
   ]
 }

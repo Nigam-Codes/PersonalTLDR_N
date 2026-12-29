@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, bullets, buildStories, matchesTag, outlets, trendingTerms } from "../assets/core.js";
+import { parseFeed, bullets, buildStories, tagsFor, matchesTag, outlets, trendingTerms } from "../assets/core.js";
 
 const now = Date.now();
 const item = (title, src, o = {}) => ({ title, url: `https://${src}.example/${encodeURIComponent(title)}`, src, pub: now - 1000, img: "", bul: [], desk: "", tag: "", ...o });
@@ -27,3 +27,10 @@ test("a reprinted wire story counts once", () => {
   assert.equal(s.length, 1); assert.equal(outlets(s[0]).length, 1);
 });
 test("trends need several outlets", () => assert.deepEqual(trendingTerms(buildStories([item("People in the town of Fooville celebrate", "one")])), []));
+test("war, materials and mechanical tags read the headline in context", () => {
+  for (const t of ["US launches airstrikes on Havana", "Sudan's civil war enters a new phase", "Ceasefire talks stall"]) assert.ok(tagsFor(t).includes("Wars"), t);
+  for (const t of ["Trade war hits chip makers", "New Star Wars series announced", "Streaming price war heats up", "Award season begins", "Workers strike on Monday"]) assert.ok(!tagsFor(t).includes("Wars"), t);
+  assert.ok(tagsFor("Graphene film conducts heat").includes("Materials Science")); assert.ok(!tagsFor("Shanghai Composite closes higher").includes("Materials Science"));
+  assert.ok(tagsFor("3D-printed gearbox halves weight").includes("Mechanical Design"));
+  assert.ok(matchesTag({ t: "x", b: [], a: [], g: ["Wars"] }, "war"));
+});

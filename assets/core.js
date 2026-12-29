@@ -49,7 +49,10 @@ const E = [
   ["EVs", "t", /\b(EVs?|electric (vehicle|car|truck)s?)\b/], ["Oil", "t", /\b(crude|oil (price|output|field|market|tanker|production|demand|supply|export)s?|OPEC\+?|Brent|WTI|barrels?)\b/i], ["Natural Gas", "t", /\b(natural gas|LNG)\b/i], ["Climate", "t", /\b(climate|carbon emissions?|global warming|decarboni[sz]\w+)\b/i],
   ["Bitcoin", "t", /\b(bitcoin|BTC)\b/i, "BTC-USD"], ["Ethereum", "t", /\b(ethereum|ether|ETH)\b/, "ETH-USD"], ["Solana", "t", /\bSolana\b/, "SOL-USD"], ["Stablecoins", "t", /\b(stablecoins?|USDC|USDT|Tether)\b/i], ["Crypto", "t", /\b(crypto(currenc(y|ies))?|blockchain|bitcoin|ethereum|tokeni[sz]\w+|DeFi|stablecoins?)\b/i],
   ["Earnings", "t", /\b(earnings|quarterly (profit|results|revenue))\b/i], ["Fed", "t", /\b(Federal Reserve|the Fed|Fed (chair|rate|official|minutes)|interest rates?|rate cuts?)\b/], ["Inflation", "t", /\b(inflation|CPI|consumer prices)\b/i], ["IPO", "t", /\bIPOs?\b/], ["Funding", "t", /\b(raises? \$|raised \$|Series [A-F]\b|seed round|funding round|valuation)/i], ["Tariffs", "t", /\b(tariffs?|trade (war|deal|talks))\b/i], ["Layoffs", "t", /\b(layoffs?|job cuts)\b/i],
-  ["Biotech", "t", /\b(biotech|gene (therapy|editing)|CRISPR|clinical trial|mRNA|vaccines?)\b/i], ["Physics", "t", /\b(physic(s|ists?)|particles?|dark (matter|energy)|black holes?)\b/i], ["Gaming", "t", /\b(video games?|gamers?|gaming|Nintendo|Steam Deck)\b/i], ["Open Source", "t", /\b(open[- ]source|open[- ]weights?|Linux)\b/i], ["Anime", "t", /\b(anime|manga|light novel|mangaka)\b/i], ["Sanctions", "t", /\bsanctions?\b/i], ["Elections", "t", /\b(elections?|ballot|voters?)\b/i],
+  ["Biotech", "t", /\b(biotech|gene (therapy|editing)|CRISPR|clinical trial|mRNA|vaccines?)\b/i], ["Physics", "t", /\b(physic(s|ists?)|particles?|dark (matter|energy)|black holes?)\b/i], ["Gaming", "t", /\b(video games?|gamers?|gaming|Nintendo|Steam Deck)\b/i], ["Open Source", "t", /\b(open[- ]source|open[- ]weights?|Linux)\b/i], ["Anime", "t", /\b(anime|manga|light novel|mangaka)\b/i], ["Wars", "t", /(?<!\b(?:trade|price|bidding|culture|star|console|tariff|chip|tech|ratings|streaming|browser|talent|turf|cold|format|AI|civil|board|space|world)[ -])\bwars?\b(?! (on (cancer|drugs|talent|inflation|poverty|christmas)|chest|room|of words|games?|thunder))|\b(civil wars?|warfare|wartime|war crimes?|ceasefires?|cease-fires?|air ?strikes?|front ?lines?|shelling|invasion of|invade[sd]?|insurgen(ts?|cy)|peace (talks|deal|plan)|military (strikes?|attacks?|offensive|operation)|missile (strikes?|attacks?|barrage)|drone (strikes?|attacks?)|strikes? on (?=\p{Lu})|attack(s|ed)? on (Cuba|Ukraine|Iran|Israel|Gaza|Kyiv))/iu],
+  ["Materials Science", "t", /\b(materials? (science|scientists?|engineering|discovery|research)|(new|novel|2D|smart|quantum|composite|magnetic|superhard|advanced) materials?|metamaterials?|nano(materials?|tubes?|particles?|composites?)|graphene|(super)?alloys?|carbon fib(er|re)s?|polymers?|perovskites?|aerogels?|hydrogels?|biomaterials?|superconduct(or|ors|ing|ivity)|metallurg(y|ical|ists?)|ceramics|crystal (structure|lattice)s?)\b/i],
+  ["Mechanical Design", "t", /\b(mechanical (design|engineer(s|ing)?|metamaterials?|systems?)|(product|machine|generative|computer-aided|engineering) design|additive manufacturing|3D[- ]print(s|ed|ers?|ing)?|CAD (software|models?|files?|tools?)|SolidWorks|Autodesk|finite element|gearbox(es)?|actuators?|exoskeletons?|soft robot(s|ics)?|CNC|machining|turbomachinery|tribology|compliant mechanisms?|kinematics?)\b/i],
+  ["Sanctions", "t", /\bsanctions?\b/i], ["Elections", "t", /\b(elections?|ballot|voters?)\b/i],
 
   ["Elon Musk", "p", /\bMusk\b/], ["Sam Altman", "p", /\bAltman\b/], ["Jensen Huang", "p", /\bJensen Huang\b/], ["Donald Trump", "p", /\bTrump\b/], ["Xi Jinping", "p", /\bXi Jinping\b/], ["Vladimir Putin", "p", /\bPutin\b/], ["Narendra Modi", "p", /\bModi\b/], ["Volodymyr Zelenskyy", "p", /\bZelensk/],
 ];
@@ -177,8 +180,8 @@ export function desksFor(base, title, tags, places) {
   return d.slice(0, 4);
 }
 const FALLBACK = [
-  ["geo", ["Defense", "Sanctions", "Elections", "Donald Trump", "Xi Jinping", "Vladimir Putin", "Narendra Modi", "Volodymyr Zelenskyy"]], ["markets", ["Earnings", "Fed", "Inflation", "IPO", "Tariffs"]],
-  ["energy", ["Fusion", "Nuclear", "Batteries", "Solar", "EVs", "Oil", "Natural Gas", "Climate"]], ["science", ["Biotech", "Quantum", "Physics"]], ["propulsion", ["Space"]],
+  ["geo", ["Wars", "Defense", "Sanctions", "Elections", "Donald Trump", "Xi Jinping", "Vladimir Putin", "Narendra Modi", "Volodymyr Zelenskyy"]], ["markets", ["Earnings", "Fed", "Inflation", "IPO", "Tariffs"]],
+  ["energy", ["Fusion", "Nuclear", "Batteries", "Solar", "EVs", "Oil", "Natural Gas", "Climate"]], ["science", ["Materials Science", "Mechanical Design", "Biotech", "Quantum", "Physics"]], ["propulsion", ["Space"]],
   ["startups", ["Semiconductors", "Data Centers", "Cybersecurity", "Self-Driving", "Gaming", "Open Source", "Funding", "Layoffs", "Elon Musk", "Sam Altman", "Jensen Huang"]],
 ];
 
@@ -196,12 +199,14 @@ export function tagRegex(tag) {
   return matchers.get(k);
 }
 const KEYS = new Map(ENTITIES.map(e => [tagKey(e.tag), e]));
+for (const [alias, tag] of [["war", "Wars"], ["materials", "Materials Science"], ["material science", "Materials Science"], ["material design", "Materials Science"], ["mechanical engineering", "Mechanical Design"]]) KEYS.set(tagKey(alias), ENTITY[tag.toLowerCase()]);
 export const knownTag = tag => KEYS.get(tagKey(tag));
 export function matchesTag(st, tag) {
   const k = tagKey(tag);
   if (!k) return false;
   if (st.g.some(g => tagKey(g) === k)) return true;
-  if (KEYS.has(k)) return false;
+  const known = KEYS.get(k);
+  if (known) return st.g.includes(known.tag);
   const re = tagRegex(tag);
   return re.test(st.t) || st.b.some(b => re.test(b)) || st.a.some(a => re.test(a.t));
 }

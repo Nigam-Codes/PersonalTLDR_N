@@ -10,7 +10,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = n => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : null; };
 const out = path.resolve(arg("out") || path.join(root, "data"));
 const cfg = JSON.parse(await fs.readFile(path.join(root, "config/sources.json"), "utf8"));
-const tags = JSON.parse(await fs.readFile(path.join(root, "config/tags.json"), "utf8")).tags;
+const tags = JSON.parse(await fs.readFile(path.join(root, "config/tags.json"), "utf8")).tags.map(t => typeof t === "string" ? { tag: t, search: `"${t}"` } : t);
 const UA = "Mozilla/5.0 (compatible; TLDRDashboard/2.0)";
 const MAX_AGE = 72 * 36e5, PER_DESK = 90;
 
@@ -67,7 +67,7 @@ async function quote([sym, name, group]) {
 let raw;
 if (arg("from")) raw = JSON.parse(await fs.readFile(arg("from"), "utf8"));
 else {
-  const searches = [...Object.entries(cfg.desk_searches).map(([desk, q]) => gn(q, { desk })), ...tags.map(tag => gn(`"${tag}"`, { tag }))];
+  const searches = [...Object.entries(cfg.desk_searches).map(([desk, q]) => gn(q, { desk })), ...tags.map(t => gn(t.search, { tag: t.tag }))];
   const symbols = Object.entries(cfg.symbols).flatMap(([g, m]) => Object.entries(m).map(([s, n]) => [s, n, g]));
   const [a, b, hn, sfn, videos, launches, quotes] = await Promise.all([
     pool(cfg.feeds, 16, feed), pool(searches, 5, feed),
@@ -94,7 +94,7 @@ for (const s of stories) { s.a = s.a.slice(0, 14); s.b = s.b.slice(0, 4); }
 const good = raw.quotes.filter(q => !q.err);
 if (stories.length < 50) { console.error("Only", stories.length, "stories collected; keeping the previous snapshot."); process.exit(1); }
 await fs.mkdir(out, { recursive: true });
-const news = { v: 2, at: now, outlets: new Set(stories.flatMap(s => [s.s, ...s.a.map(a => a.s)])).size, tags, stories, videos: raw.videos, launches: raw.launches, health: raw.health.map(({ name, ok, n, err }) => ({ name, ok, n, err })) };
+const news = { v: 2, at: now, outlets: new Set(stories.flatMap(s => [s.s, ...s.a.map(a => a.s)])).size, tags: tags.map(t => t.tag), stories, videos: raw.videos, launches: raw.launches, health: raw.health.map(({ name, ok, n, err }) => ({ name, ok, n, err })) };
 await fs.writeFile(path.join(out, "news.json"), JSON.stringify(news));
 await fs.writeFile(path.join(out, "markets.json"), JSON.stringify({ v: 2, at: now, quotes: good }));
 

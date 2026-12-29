@@ -34,6 +34,7 @@ const S = Object.assign({
 if (!S.tags) { // first run, or coming from the previous version of the page
   S.tags = old("tags", ["OpenAI", "NVIDIA", "Tesla", "SpaceX", "Robotics", "Semiconductors", "Quantum", "Fusion", "Defense"]);
   for (const c of old("cc", [])) c.mode === "feed" ? S.feeds.push({ id: c.id, name: c.name, url: c.url }) : S.tags.some(t => tagKey(t) === tagKey(c.q || c.name)) || S.tags.push(c.q || c.name);
+  for (const t of ["Wars", "Materials Science", "Mechanical Design"]) if (!S.tags.some(x => tagKey(x) === tagKey(t))) S.tags.push(t);
   S.hidden = old("hid", []); S.recent = old("rec", []); S.searches = old("ss", []);
   try { S.theme = localStorage.getItem("tldr_v1_theme") || "dark"; } catch { /* storage off */ }
 }
