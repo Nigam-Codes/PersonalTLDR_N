@@ -49,7 +49,7 @@ const E = [
   ["EVs", "t", /\b(EVs?|electric (vehicle|car|truck)s?)\b/], ["Oil", "t", /\b(crude|oil (price|output|field|market|tanker|production|demand|supply|export)s?|OPEC\+?|Brent|WTI|barrels?)\b/i], ["Natural Gas", "t", /\b(natural gas|LNG)\b/i], ["Climate", "t", /\b(climate|carbon emissions?|global warming|decarboni[sz]\w+)\b/i],
   ["Bitcoin", "t", /\b(bitcoin|BTC)\b/i, "BTC-USD"], ["Ethereum", "t", /\b(ethereum|ether|ETH)\b/, "ETH-USD"], ["Solana", "t", /\bSolana\b/, "SOL-USD"], ["Stablecoins", "t", /\b(stablecoins?|USDC|USDT|Tether)\b/i], ["Crypto", "t", /\b(crypto(currenc(y|ies))?|blockchain|bitcoin|ethereum|tokeni[sz]\w+|DeFi|stablecoins?)\b/i],
   ["Earnings", "t", /\b(earnings|quarterly (profit|results|revenue))\b/i], ["Fed", "t", /\b(Federal Reserve|the Fed|Fed (chair|rate|official|minutes)|interest rates?|rate cuts?)\b/], ["Inflation", "t", /\b(inflation|CPI|consumer prices)\b/i], ["IPO", "t", /\bIPOs?\b/], ["Funding", "t", /\b(raises? \$|raised \$|Series [A-F]\b|seed round|funding round|valuation)/i], ["Tariffs", "t", /\b(tariffs?|trade (war|deal|talks))\b/i], ["Layoffs", "t", /\b(layoffs?|job cuts)\b/i],
-  ["Biotech", "t", /\b(biotech|gene (therapy|editing)|CRISPR|clinical trial|mRNA|vaccines?)\b/i], ["Physics", "t", /\b(physic(s|ists?)|particles?|dark (matter|energy)|black holes?)\b/i], ["Gaming", "t", /\b(video games?|gamers?|gaming|Nintendo|Steam Deck)\b/i], ["Open Source", "t", /\b(open[- ]source|open[- ]weights?|Linux)\b/i], ["Anime", "t", /\b(anime|manga|light novel|mangaka)\b/i], ["Wars", "t", /(?<!\b(?:trade|price|bidding|culture|star|console|tariff|chip|tech|ratings|streaming|browser|talent|turf|cold|format|AI|civil|board|space|world)[ -])\bwars?\b(?! (on (cancer|drugs|talent|inflation|poverty|christmas)|chest|room|of words|games?|thunder))|\b(civil wars?|warfare|wartime|war crimes?|ceasefires?|cease-fires?|air ?strikes?|front ?lines?|shelling|invasion of|invade[sd]?|insurgen(ts?|cy)|peace (talks|deal|plan)|military (strikes?|attacks?|offensive|operation)|missile (strikes?|attacks?|barrage)|drone (strikes?|attacks?)|strikes? on (?=\p{Lu})|attack(s|ed)? on (Cuba|Ukraine|Iran|Israel|Gaza|Kyiv))/iu],
+  ["Biotech", "t", /\b(biotech|gene (therapy|editing)|CRISPR|clinical trial|mRNA|vaccines?)\b/i], ["Physics", "t", /\b(physic(s|ists?)|particles?|dark (matter|energy)|black holes?)\b/i], ["Gaming", "t", /\b(video games?|gamers?|gaming|Nintendo|Steam Deck)\b/i], ["Open Source", "t", /\b(open[- ]source|open[- ]weights?|Linux)\b/i], ["Anime", "t", /\b(anime|manga|light novel|mangaka)\b/i], ["Wars", "t", /(?<!\b(?:trade|price|bidding|culture|star|console|tariff|chip|tech|ratings|streaming|browser|talent|turf|cold|format|AI|civil|board|space|world)[ -])\bwars?\b(?! (on (cancer|drugs|talent|inflation|poverty|christmas)|chest|room|of words|games?|thunder))|\b(civil wars?|warfare|wartime|war crimes?|ceasefires?|cease-fires?|air ?strikes?|front ?lines?|shelling|invasion of|invade[sd]?|insurgen(ts?|cy)|peace (talks|deal|plan)|military (strikes?|attacks?|offensive|operation)|missile (strikes?|attacks?|barrage)|drone (strikes?|attacks?)|(strikes?|struck|attack(s|ed)?)( on| in)? (Cuban?|Havana|Ukrain(e|ian)|Russian?|Iran(ian)?|Israeli?|Gaza|Kyiv|Leban(on|ese)|Syrian?|Yemen|Houthis?|Venezuelan?|Taiwan|Sudan))\b/i],
   ["Materials Science", "t", /\b(materials? (science|scientists?|engineering|discovery|research)|(new|novel|2D|smart|quantum|composite|magnetic|superhard|advanced) materials?|metamaterials?|nano(materials?|tubes?|particles?|composites?)|graphene|(super)?alloys?|carbon fib(er|re)s?|polymers?|perovskites?|aerogels?|hydrogels?|biomaterials?|superconduct(or|ors|ing|ivity)|metallurg(y|ical|ists?)|ceramics|crystal (structure|lattice)s?)\b/i],
   ["Mechanical Design", "t", /\b(mechanical (design|engineer(s|ing)?|metamaterials?|systems?)|(product|machine|generative|computer-aided|engineering) design|additive manufacturing|3D[- ]print(s|ed|ers?|ing)?|CAD (software|models?|files?|tools?)|SolidWorks|Autodesk|finite element|gearbox(es)?|actuators?|exoskeletons?|soft robot(s|ics)?|CNC|machining|turbomachinery|tribology|compliant mechanisms?|kinematics?)\b/i],
   ["Sanctions", "t", /\bsanctions?\b/i], ["Elections", "t", /\b(elections?|ballot|voters?)\b/i],
@@ -150,9 +150,10 @@ export function parseFeed(xml) {
 }
 
 /* ---------- tagging ---------- */
-export function tagsFor(title, extra = "") {
+export function tagsFor(title, extra = "", desk = "") {
   const inTitle = [], inBody = [];
-  for (const e of ENTITIES) { if (e.re.test(title)) inTitle.push(e.tag); else if (extra && e.re.test(extra)) inBody.push(e.tag); }
+  // Business stories mention wars in passing, so outside world news the headline has to say it.
+  for (const e of ENTITIES) { if (e.re.test(title)) inTitle.push(e.tag); else if (extra && (e.tag !== "Wars" || desk === "geo") && e.re.test(extra)) inBody.push(e.tag); }
   return [...inTitle, ...inBody].slice(0, 9);
 }
 export function placesFor(title, extra = "") {
@@ -252,7 +253,7 @@ export function buildStories(items, seed = [], { windowMs = 40 * 36e5, threshold
       absorb(best, it); add(best, it._k);
       continue;
     }
-    const text = it.bul.join(" "), g = tagsFor(it.title, text), r = placesFor(it.title, text);
+    const text = it.bul.join(" "), g = tagsFor(it.title, text, it.desk), r = placesFor(it.title, text);
     const st = { id: hash(it.url), t: it.title, u: it.url, s: it.src, p: it.pub, d: desksFor(it.desk, it.title, g, r), g, r, b: it.bul, i: it.img || "", a: [] };
     if (it.tag && !st.g.some(x => tagKey(x) === tagKey(it.tag))) st.g.push(it.tag);
     stories.push(st); add(st, it._k); fresh++;
