@@ -30,7 +30,7 @@ test("trends need several outlets", () => assert.deepEqual(trendingTerms(buildSt
 test("war, materials and mechanical tags read the headline in context", () => {
   for (const t of ["US launches airstrikes on Havana", "Sudan's civil war enters a new phase", "Ceasefire talks stall"]) assert.ok(tagsFor(t).includes("Wars"), t);
   for (const t of ["Trade war hits chip makers", "New Star Wars series announced", "Streaming price war heats up", "Award season begins", "Workers strike on Monday"]) assert.ok(!tagsFor(t).includes("Wars"), t);
-  assert.ok(tagsFor("Graphene film conducts heat").includes("Materials Science")); assert.ok(!tagsFor("Shanghai Composite closes higher").includes("Materials Science"));
+  assert.ok(tagsFor("Graphene film conducts heat").includes("Materials Science")); for (const t of ["Shanghai Composite closes higher", "Band to record new material in 2027", "Bike gets alloy wheels"]) assert.ok(!tagsFor(t).includes("Materials Science"), t);
   assert.ok(tagsFor("3D-printed gearbox halves weight").includes("Mechanical Design"));
   assert.ok(matchesTag({ t: "x", b: [], a: [], g: ["Wars"] }, "war"));
 });

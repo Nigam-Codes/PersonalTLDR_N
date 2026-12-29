@@ -6,7 +6,7 @@
     "Defense", "Drones", "Fusion", "Nuclear", "Batteries", "EVs", "Oil", "Bitcoin", "Ethereum", "Fed", "IPO", "Tariffs",
     "Biotech", "Space", "Climate", "Gaming", "Anime", "Open Source", "Huawei", "DeepSeek",
     {"tag": "Wars", "search": "war OR ceasefire OR airstrike OR \"front line\""},
-    {"tag": "Materials Science", "search": "\"materials science\" OR \"new material\" OR metamaterial OR graphene OR alloy"},
+    {"tag": "Materials Science", "search": "\"materials science\" OR \"materials scientists\" OR metamaterial OR graphene OR superalloy OR nanomaterial"},
     {"tag": "Mechanical Design", "search": "\"mechanical engineering\" OR \"mechanical design\" OR \"additive manufacturing\""}
   ]
 }

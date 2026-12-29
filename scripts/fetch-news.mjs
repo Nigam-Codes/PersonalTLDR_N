@@ -4,7 +4,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseFeed, bullets, buildStories, toText, score, NOISE, DESKS } from "../assets/core.js";
+import { parseFeed, bullets, buildStories, toText, score, knownTag, NOISE, DESKS } from "../assets/core.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = n => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : null; };
@@ -41,8 +41,8 @@ async function feed(f) {
       let title = i.title, src = f.name;
       if (f.google) { src = i.source || "Google News"; if (title.endsWith(" - " + src)) title = title.slice(0, -(src.length + 3)); src = outlet(src); }
       const bul = f.google ? [] : [...new Set([...bullets(i.desc, title), ...(i.body ? bullets(i.body, title, 4) : [])])].slice(0, 4);
-      return { title: title.trim(), url: i.url, src, pub: Math.min(i.pub, Date.now()), img: i.img, bul, desk: f.desk || "", tag: f.tag || "" };
-    });
+      return { title: title.trim(), url: i.url, src, pub: Math.min(i.pub, Date.now()), img: i.img, bul, desk: f.desk || "", tag: f.tag || "", days: f.days };
+    }).filter(i => !f.strict || f.strict.test(i.title));
   } catch (e) { health.push({ name: f.name, url: f.url, ok: false, err: e.message, ms: Date.now() - t0 }); return []; }
 }
 const gn = (q, x) => ({ name: "Google News: " + (x.tag || x.desk), google: true, max: 25, url: `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:2d")}&hl=en-US&gl=US&ceid=US:en`, ...x });
@@ -67,7 +67,7 @@ async function quote([sym, name, group]) {
 let raw;
 if (arg("from")) raw = JSON.parse(await fs.readFile(arg("from"), "utf8"));
 else {
-  const searches = [...Object.entries(cfg.desk_searches).map(([desk, q]) => gn(q, { desk })), ...tags.map(t => gn(t.search, { tag: t.tag }))];
+  const searches = [...Object.entries(cfg.desk_searches).map(([desk, q]) => gn(q, { desk })), ...tags.map(t => gn(t.search, { tag: t.tag, strict: t.search.includes(" OR ") && knownTag(t.tag)?.re }))];
   const symbols = Object.entries(cfg.symbols).flatMap(([g, m]) => Object.entries(m).map(([s, n]) => [s, n, g]));
   const [a, b, hn, sfn, videos, launches, quotes] = await Promise.all([
     pool(cfg.feeds, 16, feed), pool(searches, 5, feed),
@@ -82,7 +82,7 @@ else {
 if (arg("raw")) await fs.writeFile(arg("raw"), JSON.stringify(raw));
 
 const now = raw.at;
-const items = raw.items.filter(i => now - i.pub < MAX_AGE && !NOISE.test(i.title) && i.title.length > 14 && !/youtube/i.test(i.src));
+const items = raw.items.filter(i => now - i.pub < (i.days ? i.days * 864e5 : MAX_AGE) && !NOISE.test(i.title) && i.title.length > 14 && !/youtube/i.test(i.src));
 const built = buildStories(items).filter(s => s.d.length || s.g.length).sort((x, y) => score(y, now) - score(x, now));
 // Keep each desk full but bounded, so a busy desk cannot crowd out a quiet one.
 const count = {}, stories = [];
