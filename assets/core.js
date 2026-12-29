@@ -71,6 +71,7 @@ export const PLACES = [
   ["MX", "Mexico", -102, 23, /\bMexic(o|an)\b/], ["BR", "Brazil", -52, -10, /\b(Brazil|Brazilian|Lula)\b/], ["VE", "Venezuela", -66, 7, /\b(Venezuelan?|Caracas|Maduro)\b/],
   ["AU", "Australia", 134, -25, /\b(Australian?|Sydney|Canberra)\b/], ["ID", "Indonesia", 114, -2, /\b(Indonesian?|Jakarta)\b/], ["PK", "Pakistan", 69, 30, /\b(Pakistani?|Islamabad)\b/],
   ["SG", "Singapore", 104, 1.3, /\bSingapore\b/], ["ZA", "South Africa", 24, -29, /\bSouth African?\b/], ["NG", "Nigeria", 8, 9, /\bNigerian?\b/], ["SD", "Sudan", 30, 15, /\bSudan(ese)?\b/],
+  ["CU", "Cuba", -78, 21.8, /\b(Cuba|Cubans?|Havana)\b/], ["ET", "Ethiopia", 40, 9, /\bEthiopian?\b/], ["EG", "Egypt", 30, 27, /\b(Egypt|Egyptian|Cairo)\b/], ["LB", "Lebanon", 35.8, 34, /\b(Lebanon|Lebanese|Hezbollah|Beirut)\b/], ["CO", "Colombia", -73, 4, /\bColombian?\b/], ["PH", "Philippines", 122, 12, /\b(Philippines?|Filipinos?|Manila)\b/], ["ES", "Spain", -4, 40, /\b(Spain|Spanish|Madrid)\b/], ["IT", "Italy", 12, 42.5, /\b(Italy|Italian|Rome)\b/],
   ["KP", "North Korea", 127, 40, /\b(North Korean?|Pyongyang)\b/], ["PL", "Poland", 19, 52, /\b(Poland|Polish|Warsaw)\b/], ["NL", "Netherlands", 5, 52.3, /\b(Netherlands|Dutch|ASML)\b/], ["VN", "Vietnam", 106, 16, /\bVietnam(ese)?\b/],
 ].map(([code, name, lon, lat, re]) => ({ code, name, lon, lat, re }));
 export const PLACE = Object.fromEntries(PLACES.map(p => [p.code, p]));
@@ -156,8 +157,9 @@ export function desksFor(base, title, tags, places) {
   const d = base ? [base] : [];
   for (const [id, re] of DESK_RULES) if (!d.includes(id) && re.test(title)) d.push(id);
   const tech = tags.some(t => TECHY.has(t));
-  if (tech && places.includes("IN") && !d.includes("india")) d.push("india");
-  if (tech && places.includes("CN") && !d.includes("china")) d.push("china");
+  const techDesk = tech || base === "startups" || base === "ai" || base === "crypto";
+  if (techDesk && places.includes("IN") && !d.includes("india")) d.push("india");
+  if (techDesk && places.includes("CN") && !d.includes("china")) d.push("china");
   return d.slice(0, 4);
 }
 
@@ -192,7 +194,7 @@ const toks = t => [...new Set(norm(t).split(" ").filter(w => w.length > 1 && !ST
 
 /* items: {title,url,src,pub,img,bul,desk,tag} → stories. `seed` lets the browser
    merge freshly fetched items into an existing snapshot. */
-export function buildStories(items, seed = [], { windowMs = 40 * 36e5, threshold = 0.5 } = {}) {
+export function buildStories(items, seed = [], { windowMs = 40 * 36e5, threshold = 0.44 } = {}) {
   const df = new Map(), all = [];
   for (const s of seed) for (const t of [s.t, ...s.a.map(a => a.t)]) all.push(toks(t));
   for (const i of items) all.push(i._k = toks(i.title));
@@ -217,7 +219,9 @@ export function buildStories(items, seed = [], { windowMs = 40 * 36e5, threshold
       const c = cos(v, n.v); if (c > bs) { bs = c; best = n.st; }
     }
     if (best && bs >= threshold) {
-      const dupe = best.s === it.src || best.a.some(a => a.s === it.src);
+      // One outlet counts once, and so does one wire story reprinted by many papers.
+      const head = norm(it.title).slice(0, 42);
+      const dupe = [best, ...best.a].some(a => a.s === it.src || norm(a.t).slice(0, 42) === head);
       if (!dupe) best.a.push({ t: it.title, u: it.url, s: it.src, p: it.pub });
       // Prefer the version that carries a real summary as the lead.
       if (!dupe && !best.b.length && it.bul.length) { const l = best.a.pop(); best.a.push({ t: best.t, u: best.u, s: best.s, p: best.p }); Object.assign(best, { t: l.t, u: l.u, s: l.s, p: l.p, b: it.bul }); }
@@ -248,4 +252,22 @@ export function score(st, now = Date.now()) {
 }
 /* 1–5 from how many separate outlets carry the story */
 export const impact = st => { const n = outlets(st).length; return n >= 8 ? 5 : n >= 5 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : 1; };
+/* Names and phrases in the headlines right now that the dictionary doesn't know.
+   Counted by separate outlets, so one busy feed can't create a trend by itself. */
+const DULL = new Set("monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december opinion review new year ceo ai us uk eu tv i it's here's what's president report exclusive breaking watch week chief prime minister former company companies people today tomorrow christmas world global news season episode trailer series film movie part inc ltd corp north south east west million billion the".split(" "));
+export function trendingTerms(stories, now = Date.now(), n = 14) {
+  const m = new Map();
+  for (const s of stories) {
+    if (now - latest(s) > 30 * 36e5) continue;
+    for (const { t, s: src } of [s, ...s.a]) {
+      const words = t.split(/\s+/), caps = words.filter(w => /^\p{Lu}/u.test(w)).length;
+      if (caps / words.length > 0.6) continue; // Title Case headline: capitals carry no signal
+      for (const x of t.replace(/['’]s\b/g, "").matchAll(/(?<=[\p{Ll}\d,:’'”"] )\p{Lu}[\p{L}\d-]{2,}(?: \p{Lu}[\p{L}\d-]{2,}){0,2}/gu)) {
+        const k = x[0]; if (k.split(" ").every(w => DULL.has(w.toLowerCase())) || KEYS.has(tagKey(k)) || ENTITIES.some(e => e.re.test(k)) || PLACES.some(p => p.re.test(k) && p.code !== "CU")) continue;
+        if (!m.has(k)) m.set(k, { o: new Set(), s: new Set() }); m.get(k).o.add(src); m.get(k).s.add(s.id);
+      }
+    }
+  }
+  return [...m].map(([t, v]) => ({ t, outlets: v.o.size, n: v.s.size })).filter(x => x.outlets >= 4).sort((a, b) => b.outlets - a.outlets).slice(0, n);
+}
 export const NOISE = /\b(horoscope|crossword|wordle|connections hints?|coupons?|promo codes?|sponsored|best deals?|deals? of the day|% off|gift guide|lottery|sudoku|quiz)\b/i;

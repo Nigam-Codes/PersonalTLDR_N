@@ -30,6 +30,7 @@ async function get(url, { tries = 2, timeout = 20000 } = {}) {
 }
 async function pool(list, n, fn) { const q = [...list.entries()], res = []; await Promise.all(Array.from({ length: n }, async () => { for (let e; (e = q.shift());) res[e[0]] = await fn(e[1]); })); return res; }
 
+const outlet = s => s.replace(/^www\.|\.(com|org|net|co\.uk)$/gi, "").replace(/ \(\.gov\)$/, "").replace(/^The (?=New York Times|Wall Street Journal|Economic Times|Associated Press)/, "").replace(/^WSJ$/, "Wall Street Journal").replace(/^AP News$/, "Associated Press").replace(/^SCMP$/, "South China Morning Post").replace(/^Crunchyroll$/, "Crunchyroll News").replace(/^(BBC|bbc)$/, "BBC News");
 const health = [];
 async function feed(f) {
   const t0 = Date.now();
@@ -38,7 +39,7 @@ async function feed(f) {
     health.push({ name: f.name, url: f.url, ok: true, n: items.length, newest: Math.max(0, ...items.map(i => i.pub)) });
     return items.map(i => {
       let title = i.title, src = f.name;
-      if (f.google) { src = i.source || "Google News"; if (title.endsWith(" - " + src)) title = title.slice(0, -(src.length + 3)); src = src.replace(/^www\.|\.(com|org|net)$/g, ""); }
+      if (f.google) { src = i.source || "Google News"; if (title.endsWith(" - " + src)) title = title.slice(0, -(src.length + 3)); src = outlet(src); }
       const bul = f.google ? [] : [...new Set([...bullets(i.desc, title), ...(i.body ? bullets(i.body, title, 4) : [])])].slice(0, 4);
       return { title: title.trim(), url: i.url, src, pub: Math.min(i.pub, Date.now()), img: i.img, bul, desk: f.desk || "", tag: f.tag || "" };
     });
@@ -55,7 +56,10 @@ async function quote([sym, name, group]) {
     const c = r.timestamp.map((t, i) => [t, q.open[i], q.high[i], q.low[i], q.close[i], q.volume[i] || 0]).filter(x => x.slice(1, 5).every(v => v != null)).map(x => [x[0], p(x[1]), p(x[2]), p(x[3]), p(x[4]), x[5]]);
     if (c.length < 2) throw new Error("no candles");
     // meta.chartPreviousClose is the close before the whole 6-month range, so daily change has to come from the bars.
-    const price = r.meta.regularMarketPrice ?? c.at(-1)[4], prev = c.at(-2)[4];
+    const price = r.meta.regularMarketPrice ?? c.at(-1)[4];
+    let prev = c.at(-2)[4];
+    // A continuous futures series jumps when it rolls to the next month; the one-day view compares like with like.
+    if (sym.endsWith("=F")) { try { const d = JSON.parse(await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=5m`)).chart.result[0].meta; const p1 = d.previousClose ?? d.chartPreviousClose; if (p1) { if (Math.abs(p1 / prev - 1) > 0.02) console.log(`${sym}: previous close ${prev} → ${p1} (contract roll)`); prev = p1; } } catch { /* keep the bar-based value */ } }
     return { sym, name, group, price, prev, chg: (price / prev - 1) * 100, cur: r.meta.currency, at: r.meta.regularMarketTime * 1000, c };
   } catch (e) { return { sym, name, group, err: e.message }; }
 }
