@@ -1,20 +1,21 @@
-name: probe
+name: Update news
 on:
   push:
     branches: [claude/tldr-news-dashboard-cyhgkw]
-    paths: [scripts/probe.mjs]
+    paths: [scripts/fetch-news.mjs, config/**]
 permissions:
   contents: write
 jobs:
-  probe:
+  collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node scripts/probe.mjs
+      - run: node scripts/fetch-news.mjs --raw raw.json
       - run: |
+          gzip -9 raw.json
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add probe.json && git commit -m "probe results" && git push
+          git add data raw.json.gz && git commit -m "Development snapshot" && git push

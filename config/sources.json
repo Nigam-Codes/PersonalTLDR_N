@@ -1,0 +1,115 @@
+{
+  "_help": "desk is one of: ai geo markets startups science crypto energy propulsion drones india china anime. Leave desk empty to let the headline decide.",
+  "feeds": [
+    {"name":"BBC News","desk":"geo","url":"https://feeds.bbci.co.uk/news/world/rss.xml"},
+    {"name":"BBC News","desk":"markets","url":"https://feeds.bbci.co.uk/news/business/rss.xml"},
+    {"name":"New York Times","desk":"geo","url":"https://rss.nytimes.com/services/xml/rss/nyt/World.xml"},
+    {"name":"New York Times","desk":"startups","url":"https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"},
+    {"name":"NPR","desk":"geo","url":"https://feeds.npr.org/1004/rss.xml"},
+    {"name":"Al Jazeera","desk":"geo","url":"https://www.aljazeera.com/xml/rss/all.xml"},
+    {"name":"DW","desk":"geo","url":"https://rss.dw.com/rdf/rss-en-world"},
+    {"name":"France 24","desk":"geo","url":"https://www.france24.com/en/rss"},
+    {"name":"Foreign Policy","desk":"geo","url":"https://foreignpolicy.com/feed/"},
+    {"name":"The Diplomat","desk":"geo","url":"https://thediplomat.com/feed/"},
+    {"name":"War on the Rocks","desk":"geo","url":"https://warontherocks.com/feed/"},
+
+    {"name":"TechCrunch","desk":"ai","url":"https://techcrunch.com/category/artificial-intelligence/feed/"},
+    {"name":"The Verge","desk":"ai","url":"https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"},
+    {"name":"Ars Technica","desk":"ai","url":"https://arstechnica.com/ai/feed/"},
+    {"name":"The Decoder","desk":"ai","url":"https://the-decoder.com/feed/"},
+    {"name":"MIT Technology Review","desk":"ai","url":"https://www.technologyreview.com/feed/"},
+    {"name":"IEEE Spectrum","desk":"ai","url":"https://spectrum.ieee.org/feeds/topic/robotics.rss"},
+    {"name":"The Robot Report","desk":"ai","url":"https://www.therobotreport.com/feed/"},
+    {"name":"OpenAI","desk":"ai","url":"https://openai.com/news/rss.xml"},
+    {"name":"Google AI","desk":"ai","url":"https://blog.google/technology/ai/rss/"},
+    {"name":"Hugging Face","desk":"ai","url":"https://huggingface.co/blog/feed.xml"},
+    {"name":"NVIDIA Blog","desk":"ai","url":"https://blogs.nvidia.com/feed/"},
+
+    {"name":"CNBC","desk":"markets","url":"https://www.cnbc.com/id/15839069/device/rss/rss.html"},
+    {"name":"CNBC","desk":"markets","url":"https://www.cnbc.com/id/100003114/device/rss/rss.html"},
+    {"name":"CNBC","desk":"startups","url":"https://www.cnbc.com/id/19854910/device/rss/rss.html"},
+    {"name":"MarketWatch","desk":"markets","url":"https://feeds.content.dowjones.io/public/rss/mw_topstories"},
+    {"name":"Wall Street Journal","desk":"markets","url":"https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"},
+    {"name":"Financial Times","desk":"markets","url":"https://www.ft.com/rss/home"},
+    {"name":"Seeking Alpha","desk":"markets","url":"https://seekingalpha.com/market_currents.xml"},
+
+    {"name":"TechCrunch","desk":"startups","url":"https://techcrunch.com/feed/"},
+    {"name":"The Verge","desk":"startups","url":"https://www.theverge.com/rss/index.xml"},
+    {"name":"Ars Technica","desk":"startups","url":"https://feeds.arstechnica.com/arstechnica/index"},
+    {"name":"Wired","desk":"startups","url":"https://www.wired.com/feed/rss"},
+    {"name":"The Register","desk":"startups","url":"https://www.theregister.com/headlines.atom"},
+    {"name":"Crunchbase News","desk":"startups","url":"https://news.crunchbase.com/feed/"},
+    {"name":"EU-Startups","desk":"startups","url":"https://www.eu-startups.com/feed/"},
+    {"name":"Sifted","desk":"startups","url":"https://sifted.eu/feed"},
+    {"name":"SemiEngineering","desk":"startups","url":"https://semiengineering.com/feed/"},
+    {"name":"EE Times","desk":"startups","url":"https://www.eetimes.com/feed/"},
+    {"name":"Tom's Hardware","desk":"startups","url":"https://www.tomshardware.com/feeds/all"},
+    {"name":"ServeTheHome","desk":"startups","url":"https://www.servethehome.com/feed/"},
+
+    {"name":"Phys.org","desk":"science","url":"https://phys.org/rss-feed/"},
+    {"name":"ScienceDaily","desk":"science","url":"https://www.sciencedaily.com/rss/all.xml"},
+    {"name":"Quanta Magazine","desk":"science","url":"https://www.quantamagazine.org/feed/"},
+    {"name":"Live Science","desk":"science","url":"https://www.livescience.com/feeds/all"},
+    {"name":"Nature","desk":"science","url":"https://www.nature.com/nature.rss"},
+    {"name":"NASA","desk":"propulsion","url":"https://www.nasa.gov/feed/"},
+
+    {"name":"Cointelegraph","desk":"crypto","url":"https://cointelegraph.com/rss"},
+    {"name":"The Block","desk":"crypto","url":"https://www.theblock.co/rss.xml"},
+    {"name":"CoinDesk","desk":"crypto","url":"https://www.coindesk.com/arc/outboundfeeds/rss/"},
+    {"name":"Decrypt","desk":"crypto","url":"https://decrypt.co/feed"},
+
+    {"name":"OilPrice","desk":"energy","url":"https://oilprice.com/rss/main"},
+    {"name":"CleanTechnica","desk":"energy","url":"https://cleantechnica.com/feed/"},
+    {"name":"Electrek","desk":"energy","url":"https://electrek.co/feed/"},
+    {"name":"Utility Dive","desk":"energy","url":"https://www.utilitydive.com/feeds/news/"},
+    {"name":"World Nuclear News","desk":"energy","url":"https://www.world-nuclear-news.org/rss"},
+    {"name":"Canary Media","desk":"energy","url":"https://www.canarymedia.com/rss.rss"},
+
+    {"name":"SpaceNews","desk":"propulsion","url":"https://spacenews.com/feed/"},
+    {"name":"NASASpaceflight","desk":"propulsion","url":"https://www.nasaspaceflight.com/feed/"},
+    {"name":"Space.com","desk":"propulsion","url":"https://www.space.com/feeds/all"},
+    {"name":"Ars Technica","desk":"propulsion","url":"https://arstechnica.com/space/feed/"},
+
+    {"name":"DroneDJ","desk":"drones","url":"https://dronedj.com/feed/"},
+    {"name":"DroneLife","desk":"drones","url":"https://dronelife.com/feed/"},
+    {"name":"sUAS News","desk":"drones","url":"https://www.suasnews.com/feed/"},
+    {"name":"Breaking Defense","desk":"","url":"https://breakingdefense.com/feed/"},
+    {"name":"Defense News","desk":"","url":"https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml"},
+    {"name":"The War Zone","desk":"","url":"https://www.twz.com/feed"},
+
+    {"name":"Economic Times","desk":"india","url":"https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms"},
+    {"name":"Inc42","desk":"india","url":"https://inc42.com/feed/"},
+    {"name":"YourStory","desk":"india","url":"https://yourstory.com/feed"},
+    {"name":"The Hindu","desk":"india","url":"https://www.thehindu.com/sci-tech/technology/feeder/default.rss"},
+    {"name":"Mint","desk":"india","url":"https://www.livemint.com/rss/technology"},
+    {"name":"MediaNama","desk":"india","url":"https://www.medianama.com/feed/"},
+
+    {"name":"South China Morning Post","desk":"china","url":"https://www.scmp.com/rss/36/feed"},
+    {"name":"South China Morning Post","desk":"geo","url":"https://www.scmp.com/rss/4/feed"},
+    {"name":"Pandaily","desk":"china","url":"https://pandaily.com/feed/"},
+    {"name":"TechNode","desk":"china","url":"https://technode.com/feed/"},
+
+    {"name":"Anime News Network","desk":"anime","url":"https://www.animenewsnetwork.com/news/rss.xml?ann-edition=us"},
+    {"name":"Crunchyroll News","desk":"anime","url":"https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss"},
+    {"name":"MyAnimeList","desk":"anime","url":"https://myanimelist.net/rss/news.xml"},
+    {"name":"Anime Corner","desk":"anime","url":"https://animecorner.me/feed/"}
+  ],
+  "desk_searches": {
+    "ai": "artificial intelligence OR robotics", "geo": "diplomacy OR sanctions OR ceasefire OR summit", "markets": "stocks OR \"Wall Street\" OR earnings",
+    "startups": "startup raises funding", "science": "scientists discover OR breakthrough study", "crypto": "bitcoin OR crypto",
+    "energy": "oil prices OR nuclear power OR grid battery", "propulsion": "rocket launch OR hypersonic OR spacecraft", "drones": "drone military OR drone delivery",
+    "india": "India startup OR India semiconductor OR India AI", "china": "China tech OR China chips OR China AI", "anime": "anime film OR manga adaptation"
+  },
+  "videos": [
+    {"name":"Bloomberg Television","channel":"UCIALMKvObZNtJ6AmdCLP7Lg"}, {"name":"CNBC Television","channel":"UCvJJ_dzjViJCoLf5uKUTwoA"},
+    {"name":"BBC News","channel":"UC16niRr50-MSBwiO3YDb3RA"}, {"name":"DW News","channel":"UCknLrEdhRCp1aegoMqRaCZg"},
+    {"name":"Al Jazeera English","channel":"UCNye-wNBqNL5ZzHSJj3l8Bg"}, {"name":"NASASpaceflight","channel":"UCSUu1lih2RifWkKtDOJdsBA"}, {"name":"The Verge","channel":"UCddiUEpeqJcYeBxX1IVBKvQ"}
+  ],
+  "symbols": {
+    "Chips": {"NVDA":"NVIDIA","AMD":"AMD","TSM":"TSMC","AVGO":"Broadcom","ASML":"ASML","MU":"Micron","INTC":"Intel","ARM":"Arm","QCOM":"Qualcomm","SMH":"Chip ETF"},
+    "AI & Big Tech": {"MSFT":"Microsoft","GOOGL":"Alphabet","AMZN":"Amazon","META":"Meta","AAPL":"Apple","TSLA":"Tesla","PLTR":"Palantir","ORCL":"Oracle","BOTZ":"Robotics ETF"},
+    "Oil & Energy": {"CL=F":"WTI Crude","BZ=F":"Brent Crude","NG=F":"Natural Gas","XOM":"ExxonMobil","CVX":"Chevron","CCJ":"Cameco","CEG":"Constellation"},
+    "Space & Defense": {"RKLB":"Rocket Lab","LMT":"Lockheed Martin","AVAV":"AeroVironment","KTOS":"Kratos","BA":"Boeing"},
+    "Indices & Crypto": {"^GSPC":"S&P 500","^IXIC":"Nasdaq","^DJI":"Dow Jones","^VIX":"VIX","GC=F":"Gold","BTC-USD":"Bitcoin","ETH-USD":"Ethereum","SOL-USD":"Solana"}
+  }
+}
