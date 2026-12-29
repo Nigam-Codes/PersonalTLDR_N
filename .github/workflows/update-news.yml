@@ -1,21 +1,45 @@
 name: Update news
+
+# Collects headlines, prices, launches and videos, then replaces the single
+# commit on the `news-data` branch. The page reads that branch directly, so
+# updates never add history to main or trigger a Pages rebuild.
 on:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
   push:
-    branches: [claude/tldr-news-dashboard-cyhgkw]
-    paths: [scripts/fetch-news.mjs, config/**, assets/core.js]
+    branches: [main]
+    paths: [scripts/fetch-news.mjs, assets/core.js, "config/**", .github/workflows/update-news.yml]
+
 permissions:
   contents: write
+
+concurrency:
+  group: update-news
+  cancel-in-progress: true
+
 jobs:
   collect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
-        with: {node-version: 22}
-      - run: node scripts/fetch-news.mjs --raw raw.json
-      - run: |
-          gzip -9f raw.json
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add data raw.json.gz && git commit -m "Development snapshot" && git push
+        with:
+          node-version: 22
+      - run: node --test
+      - run: node scripts/fetch-news.mjs --out "$RUNNER_TEMP/data"
+      - name: Publish to news-data
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git init -q -b news-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news.json markets.json
+          git commit -q -m "News snapshot"
+          git push -q --force "$REMOTE" news-data

@@ -170,8 +170,17 @@ export function desksFor(base, title, tags, places) {
   const techDesk = tech || base === "startups" || base === "ai" || base === "crypto";
   if (techDesk && places.includes("IN") && !d.includes("india")) d.push("india");
   if (techDesk && places.includes("CN") && !d.includes("china")) d.push("china");
+  if (!d.length) { // came from a tag search with no desk of its own
+    if (/\b(stocks?|shares?|investors?|investing|analysts?|Wall Street|Buffett|Nasdaq)\b/i.test(title)) d.push("markets");
+    else { const f = FALLBACK.find(([, l]) => tags.some(t => l.includes(t))); if (f) d.push(f[0]); else if (tags.some(t => ENTITY[t.toLowerCase()]?.kind === "c")) d.push("startups"); }
+  }
   return d.slice(0, 4);
 }
+const FALLBACK = [
+  ["geo", ["Defense", "Sanctions", "Elections", "Donald Trump", "Xi Jinping", "Vladimir Putin", "Narendra Modi", "Volodymyr Zelenskyy"]], ["markets", ["Earnings", "Fed", "Inflation", "IPO", "Tariffs"]],
+  ["energy", ["Fusion", "Nuclear", "Batteries", "Solar", "EVs", "Oil", "Natural Gas", "Climate"]], ["science", ["Biotech", "Quantum", "Physics"]], ["propulsion", ["Space"]],
+  ["startups", ["Semiconductors", "Data Centers", "Cybersecurity", "Self-Driving", "Gaming", "Open Source", "Funding", "Layoffs", "Elon Musk", "Sam Altman", "Jensen Huang"]],
+];
 
 /* Does a story match a free-form tag? Known tags use the dictionary; anything else is
    matched as whole words, so #RobotDogs, "robot dogs" and #robot-dogs are the same tag. */

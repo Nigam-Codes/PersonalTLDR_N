@@ -1,46 +1,45 @@
 # TLDR Intelligence
 
-A personal, single-file news terminal — a Bloomberg-Terminal-meets-Linear dashboard for scanning, filtering, searching and saving the world's most important stories across AI, markets, science, geopolitics and innovation.
+A personal news terminal. It shows real headlines from hundreds of outlets, grouped by story and filtered by any tag you follow.
 
-**No AI features.** No chat, no generative summaries, no ML recommendations. Just a beautifully organized personal intelligence dashboard built for fast reading and discovery.
+**Live page:** https://nigam-codes.github.io/PersonalTLDR_N/
 
-## Features
+There is no generated text. Summaries are the publishers' own sentences, stories are grouped by matching headline words, and ranking uses only how many outlets carry a story and how recent it is.
 
-- **Three-column layout** — fixed nav · center feed · insights rail · sticky search
-- **Left sidebar** — Home, Today's Brief, Bookmarks, Saved Searches, 12 categories, and followable custom `#tags`
-- **Hero** — time-aware greeting, story counts per desk, Read Brief / Listen (text-to-speech) / Watch Summary
-- **News cards** — category badge, headline, TL;DR bullets, Why It Matters, impact meter, source badges, tags, bookmark/save/share
-- **Right rail** — Trending Topics, Trending Companies, Breaking Timeline, Trending Tags, Global Focus map, Watchlist with live sparklines
-- **Instant search** across headlines, companies, people, technologies, countries, tags, categories and topics — with recent + saved searches
-- **Advanced filters** — region, source, importance, reading time
-- **Reading view** — hero, TL;DR, key points, why it matters, timeline, related articles, original sources, reading time
-- **Bookmarks** with folders (AI, Markets, Research, Must Read, Watch Later)
-- **Personalization** — hide categories, dark/light theme, density, watchlist editor — all persisted to `localStorage`
-- **Premium mobile app** — horizontal category tabs, bottom navigation, responsive cards
+## How it stays current
 
-## Live data
+1. **Collector.** `.github/workflows/update-news.yml` runs three times an hour. `scripts/fetch-news.mjs` reads about 75 publisher feeds, searches Google News for each tag in `config/tags.json`, and fetches market prices, rocket launches and news videos. The result replaces the single commit on the `news-data` branch.
+2. **Page.** The page loads that snapshot, then asks the sources that allow it (New York Times, CNBC, Wired, DW, MarketWatch, WSJ, NASA, Hacker News, Spaceflight News, CoinGecko) directly. It checks again every 5 minutes and whenever you press refresh.
 
-The dashboard connects to free, keyless public sources directly from the browser — no backend, no API keys:
+If nothing can be reached, the page says so. It never shows sample stories.
 
-- **Live Wire** — real stories as TLDR cards: publisher RSS descriptions become genuine TL;DR bullets, and headlines covering the same event are clustered across sources (with a coverage meter), filterable by desk, auto-refreshing every 90s. Sources: per-desk publisher feeds + Google News RSS, Hacker News Algolia fallback.
-- **Live Quote Board** (Stock Market desk) — real prices and daily change for NVDA, AMD, TSLA, MSFT, AAPL, META, TSM, INTC, the SMH chip ETF and WTI crude, from the Yahoo Finance chart API, refreshed every 2 minutes
-- **Candlestick charts** — 6 months of real OHLC + volume rendered on canvas with hover tooltips and 1M/3M/6M ranges
-- **Flash Wire** — live headline stream on Oil & Energy, AI & Robotics, and Chip Money
-- **Watchlist** — rail prices and sparklines hydrate from real quotes
-- **Custom desks** — follow/unfollow any category, add a keyword desk, paste an RSS feed URL, or **import an OPML file** to turn your existing feed subscriptions into desks (Categories → Edit)
+No API keys are needed. GitHub can start scheduled runs late, and it pauses schedules on public repositories after 60 days without activity. Turn it back on under **Actions → Update news**.
 
-## Reading workflow
+## Tags
 
-- **j / k** — move through feed cards · **Enter** — open focused story · **b** — bookmark · **r** — refresh the live panel
-- **Unread markers** — cyan dots on stories you haven't opened, with **Mark read** on every view
-- **Bookmarks Digest** — Today's Brief opens with your saved stories grouped by folder, unread-first
+Press **Add tag** or `t` and type anything: a company, person, place or phrase. The page matches it against every collected story and also searches Hacker News and Spaceflight News.
 
-Every live surface carries a **LIVE / DEMO DATA** pill: if a feed is unreachable (offline, proxy down, strict CSP), the app falls back to built-in demo data and says so.
+To have Google News searched for a tag on every run, add it to `config/tags.json`. Publisher feeds and stock symbols are in `config/sources.json`.
 
-## Design
+## Using it
 
-Charcoal/graphite/navy dark theme (with a full light theme), glassmorphism cards, soft gradients, monospace for all terminal data (prices, times, counts), smooth micro-animations, keyboard shortcuts (`⌘K` search, `Esc` close).
+| Key | Action |
+| --- | --- |
+| `/` or `Ctrl K` | Search |
+| `t` | Add a tag |
+| `j` `k` | Next or previous story |
+| `Enter` | Open the selected story |
+| `b` | Save the selected story |
+| `r` | Get the latest now |
 
-## Running
+**Customize** changes the theme, the desks shown, and the order of the side panels. Tags, folders, watchlist and reading history are kept in your browser only.
 
-It's a single self-contained `index.html` — zero dependencies, zero build. Open the file in any modern browser, or host it anywhere static.
+## Development
+
+```sh
+node scripts/fetch-news.mjs      # refresh data/ (the fallback copy)
+node --test
+python3 -m http.server           # then open http://localhost:8000
+```
+
+There is no build step. `assets/core.js` is shared by the page and the collector. The map uses Natural Earth data (public domain). Fonts are Schibsted Grotesk and IBM Plex Mono (SIL Open Font License).

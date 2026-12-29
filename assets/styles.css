@@ -217,7 +217,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 /* markets */
 .board{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px}
 .board .fh{margin-bottom:12px}
-.grp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.grp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-basis:100%;min-width:0}
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .tile{padding:10px 11px;border-radius:11px;background:var(--panel2);border:1px solid transparent;min-width:0}
 .tile:hover{border-color:var(--line2)}.tile.on{border-color:var(--accent);background:var(--accent-soft)}
@@ -264,7 +264,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .top{padding:0 10px;gap:6px}.brand,.search kbd,.top .btn,.top .cust{display:none}.search input{padding-right:12px}.fresh{padding:0 8px;gap:6px}
   .nav{position:fixed;inset:0 auto 0 0;width:290px;height:auto;z-index:70;background:var(--panel);transform:translateX(-102%);visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility .24s;padding:18px 14px 90px}
   .nav.open{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #04070c99}
-  .tagrow .rm{opacity:1;background:none}
+  .tagrow .rm{opacity:1;background:none;width:40px;height:36px;top:0;right:0}.tagrow .nl{padding-right:46px}
   .main{padding:14px 12px 20px;gap:13px}.rail{display:flex;padding:0 12px 100px}
   .hero{padding:18px 16px}.hero h1{font-size:25px}.acts{width:100%}.acts .btn{flex:1;padding:0 8px}
   .stats{display:none}

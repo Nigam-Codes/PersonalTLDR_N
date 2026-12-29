@@ -242,7 +242,7 @@ function header(n) {
   if (V.v === "brief") note = "The most widely covered stories of the last 24 hours, one after another.";
   const k = Object.values(F).filter(Boolean).length, H1 = V.v === "home" ? "h2" : "h1";
   return `<div class="fh"><${H1}>${esc(T)}</${H1}><span class="cnt">${plural(n, "story", "stories")}</span>${x}<span class="sp"></span>
-  <button class="btn s ${k ? "on" : ""}" data-do="filters" aria-expanded="${showF}">${ic("filter")}Filters${k ? ` (${k})` : ""}</button><button class="btn s" data-do="readall" title="Mark everything here as read">${ic("check")}Mark read</button>
+  <button class="btn s ${k ? "on" : ""}" data-do="filters" aria-expanded="${showF}">${ic("filter")}Filters${k ? ` (${k})` : ""}</button><button class="btn s" data-do="readall" title="Mark everything here as read" aria-label="Mark everything here as read">${ic("check")}${["tag", "search"].includes(V.v) ? "" : "Mark read"}</button>
   ${V.v !== "saved" ? `<div class="seg" role="group" aria-label="Order"><button class="${sort === "top" ? "on" : ""}" data-sort="top" aria-pressed="${sort === "top"}">Top</button><button class="${sort === "new" ? "on" : ""}" data-sort="new" aria-pressed="${sort === "new"}">Newest</button></div>` : ""}
   <div class="seg" role="group" aria-label="Layout"><button class="${S.layout === "cards" ? "on" : ""}" data-layout="cards" aria-label="Cards">${ic("grid")}</button><button class="${S.layout === "list" ? "on" : ""}" data-layout="list" aria-label="Compact list">${ic("list")}</button></div>${note ? `<p class="note">${note}</p>` : ""}</div>${showF ? filters() : ""}`;
 }
@@ -253,7 +253,8 @@ function filters() {
   return `<div class="filters">${V.v !== "desk" ? sel("d", "Desk", "Any desk", tally(s => s.d).map(([k, n]) => [k, DESK[k].name, n])) : ""}${sel("r", "Country", "Any country", tally(s => s.r).map(([k, n]) => [k, PLACE[k]?.name || k, n]))}${sel("c", "Company", "Any company", tally(s => s.g.filter(g => kind("c", g))).map(([k, n]) => [k, k, n]))}${sel("g", "Tag", "Any tag", tally(s => s.g.filter(g => !kind("c", g))).map(([k, n]) => [k, "#" + k, n]))}${sel("s", "Outlet", "Any outlet", tally(outlets).map(([k, n]) => [k, k, n]))}${sel("h", "Published", "Any time", [[1, "Past hour"], [6, "Past 6 hours"], [24, "Past day"], [48, "Past 2 days"]])}${sel("n", "Coverage", "Any coverage", [[2, "2 or more outlets"], [3, "3 or more outlets"], [5, "5 or more outlets"]])}<div class="fld"><span>&nbsp;</span><button class="btn s" style="height:38px" data-do="clearf">Clear filters</button></div></div>`;
 }
 function draw() {
-  const m = $("#main"); kb = -1;
+  const m = $("#main"), q = $("#q"); kb = -1;
+  if (q && document.activeElement !== q) q.value = V.v === "search" ? V.a : "";
   if (V.v === "searches") m.innerHTML = `<div class="fh"><h1>Saved Searches</h1></div>` + (S.searches.length ? `<div class="feed list">${S.searches.map(q => `<div class="row" style="grid-template-columns:1fr auto"><h3><button data-go="search" data-a="${esc(q)}">${esc(q)}</button><small>${plural(find(q).length, "story", "stories")}</small></h3><div class="rt"><button class="act" data-rmsearch="${esc(q)}" aria-label="Remove ${esc(q)}">${ic("x")}</button></div></div>`).join("")}</div>` : `<div class="empty"><b>No saved searches yet</b><p>Search for anything, then choose Save search to keep it here.</p></div>`);
   else if (state === "loading" && !N.stories.length) m.innerHTML = `<div class="feed" aria-busy="true">${'<div class="sk"></div>'.repeat(5)}</div>`;
   else {
@@ -283,7 +284,7 @@ function empty() {
 function newPill() { $(".new")?.remove(); if (pending) $("#main .fh")?.insertAdjacentHTML("beforebegin", `<button class="btn p s new" data-do="apply">${ic("up")}${plural(pending.n, "new story", "new stories")}</button>`); }
 
 /* ---------- right column ---------- */
-const spark = (q, w = 62, h = 24) => { const v = q.c.slice(-30).map(c => c[4]), a = Math.min(...v), b = Math.max(...v) - a || 1, p = v.map((x, i) => `${(i / (v.length - 1) * (w - 4) + 1).toFixed(1)},${(h - 3 - (x - a) / b * (h - 6)).toFixed(1)}`), c = q.chg >= 0 ? "var(--up)" : "var(--down)", e = p.at(-1).split(","); return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${p.join(" ")}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="2" fill="${c}"/></svg>`; };
+const spark = (q, w = 62, h = 24) => { const v = q.c.slice(-30).map(c => c[4]), a = Math.min(...v), b = Math.max(...v) - a || 1, p = v.map((x, i) => `${(i / (v.length - 1) * (w - 4) + 1).toFixed(1)},${(h - 3 - (x - a) / b * (h - 6)).toFixed(1)}`), c = "var(--ink3)", e = p.at(-1).split(","); return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${p.join(" ")}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="2" fill="${c}"/></svg>`; };
 const qRow = q => `<button class="q" data-quote="${esc(q.sym)}"><span><b>${esc(q.name)}</b><small>${esc(q.sym)}</small></span>${spark(q)}<span class="pr">${money(q)}<div>${chg(q)}</div></span></button>`;
 let landPath = "";
 const LANDD = () => landPath ||= LAND.split("|").map((r, y) => r ? r.split(",").map(x => { const [a, n] = x.split(":").map(Number); return Array.from({ length: n }, (_, i) => `M${a + i} ${y}h0`).join(""); }).join("") : "").join("");
