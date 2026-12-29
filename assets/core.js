@@ -256,14 +256,15 @@ export const impact = st => { const n = outlets(st).length; return n >= 8 ? 5 : 
    Counted by separate outlets, so one busy feed can't create a trend by itself. */
 const DULL = new Set("monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december opinion review new year ceo ai us uk eu tv i it's here's what's president report exclusive breaking watch week chief prime minister former company companies people today tomorrow christmas world global news season episode trailer series film movie part inc ltd corp north south east west million billion the".split(" "));
 export function trendingTerms(stories, now = Date.now(), n = 14) {
-  const m = new Map();
+  const m = new Map(), plain = new Set();
+  for (const s of stories) for (const w of s.t.split(/\s+/).slice(1)) if (/^\p{Ll}+$/u.test(w)) plain.add(w);
   for (const s of stories) {
     if (now - latest(s) > 30 * 36e5) continue;
     for (const { t, s: src } of [s, ...s.a]) {
       const words = t.split(/\s+/), caps = words.filter(w => /^\p{Lu}/u.test(w)).length;
       if (caps / words.length > 0.6) continue; // Title Case headline: capitals carry no signal
       for (const x of t.replace(/['’]s\b/g, "").matchAll(/(?<=[\p{Ll}\d,:’'”"] )\p{Lu}[\p{L}\d-]{2,}(?: \p{Lu}[\p{L}\d-]{2,}){0,2}/gu)) {
-        const k = x[0]; if (k.split(" ").every(w => DULL.has(w.toLowerCase())) || KEYS.has(tagKey(k)) || ENTITIES.some(e => e.re.test(k)) || PLACES.some(p => p.re.test(k) && p.code !== "CU")) continue;
+        const k = x[0]; if (k.split(" ").every(w => DULL.has(w.toLowerCase()) || plain.has(w.toLowerCase())) || KEYS.has(tagKey(k)) || ENTITIES.some(e => e.re.test(k)) || PLACES.some(p => p.re.test(k) && p.code !== "CU")) continue;
         if (!m.has(k)) m.set(k, { o: new Set(), s: new Set() }); m.get(k).o.add(src); m.get(k).s.add(s.id);
       }
     }
