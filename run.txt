@@ -1,5 +1,5 @@
 BZ=F: previous close 90.8 → 87.99 (contract roll)
 NG=F: previous close 3.444 → 2.771 (contract roll)
-1192 stories from 478 outlets · 2397 items · 39/39 quotes · 24 videos · 8 launches
-AI 188 · Geopolitics 140 · Markets 116 · Tech 207 · Science 97 · Crypto 90 · Energy 99 · Space 64 · Drones 69 · India 91 · China 95 · Anime 91
-Unavailable this run: NASA (HTTP 429), Nature (HTTP 503), Institute for the Study of War (HTTP 403), Design News (HTTP 403), Tech Xplore (HTTP 404), CoinDesk (HTTP 429), The Engineer (HTTP 403)
+1193 stories from 475 outlets · 2417 items · 39/39 quotes · 24 videos · 8 launches
+AI 190 · Geopolitics 137 · Markets 119 · Tech 205 · Science 100 · Crypto 91 · Energy 99 · Space 64 · Drones 68 · India 92 · China 95 · Anime 89
+Unavailable this run: Nature (HTTP 503), CoinDesk (HTTP 429)
