@@ -90,12 +90,23 @@ export function toText(html) {
   return decode(s).replace(/\s+/g, " ").trim();
 }
 const BOILER = /(appeared first on|the post .{0,120} appeared|continue reading|read more|read the full|click here|subscribe|sign up|newsletter|all rights reserved|view entire|submitted by|photo(graph)? by|image credit|getty images|\[…\]$|^comments?$|^source:|follow us|this article (was|is) )/i;
+/* Split into sentences, then rejoin where the full stop belonged to an abbreviation
+   ("Dec. 28", "U.S. Navy", "Mr. Lee") or fell inside an open bracket. */
+const ABBR = /(?:\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Mr|Mrs|Ms|Dr|Prof|Sen|Rep|Gov|Gen|Lt|Col|Sgt|Capt|Adm|St|Mt|No|vs|Inc|Corp|Ltd|Co|Jr|Sr|Fig|approx|est|al|e\.g|i\.e)|\b\p{Lu}(?:\.\p{Lu})*)\.$/u;
+export function sentences(text) {
+  const out = [];
+  for (const p of text.split(/(?<=[.!?…][”"’')]?)\s+(?=[\p{Lu}0-9“"‘'$€£(])/u)) {
+    const l = out.at(-1);
+    if (l !== undefined && (ABBR.test(l) || (l.match(/\(/g) || []).length > (l.match(/\)/g) || []).length)) out[out.length - 1] = l + " " + p; else out.push(p);
+  }
+  return out;
+}
 /* Publisher summary → up to `max` complete sentences. Nothing is rewritten. */
 export function bullets(html, title = "", max = 4) {
   const t = norm(title);
   const out = [];
   for (const para of toText(html).split("¶")) {
-    for (let s of para.split(/(?<=[.!?…][”"’']?)\s+(?=[A-Z0-9“"‘'$€£])/)) {
+    for (let s of sentences(para)) {
       s = s.replace(/\s*(\[…\]|\[\.\.\.\]|\[&#8230;\])\s*$/, "…").trim();
       if (s.length < 32 || BOILER.test(s)) continue;
       const n = norm(s);
@@ -105,7 +116,6 @@ export function bullets(html, title = "", max = 4) {
       if (out.length >= max) return out;
     }
   }
-  // An abbreviation such as "U.S." can split a sentence in two; rejoin the pieces.
   return out;
 }
 export const norm = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -269,6 +279,8 @@ export function trendingTerms(stories, now = Date.now(), n = 14) {
       }
     }
   }
-  return [...m].map(([t, v]) => ({ t, outlets: v.o.size, n: v.s.size })).filter(x => x.outlets >= 4).sort((a, b) => b.outlets - a.outlets).slice(0, n);
+  return [...m].map(([t, v]) => ({ t, outlets: v.o.size, n: v.s.size })).filter(x => x.outlets >= 4).sort((a, b) => b.outlets - a.outlets)
+    // "Cuba" and "Cuban", or "Claude" and "Claude Desktop", are one trend.
+    .filter((x, i, l) => !l.slice(0, i).some(y => x.t.startsWith(y.t) || y.t.startsWith(x.t))).slice(0, n);
 }
-export const NOISE = /\b(horoscope|crossword|wordle|connections hints?|coupons?|promo codes?|sponsored|best deals?|deals? of the day|% off|gift guide|lottery|sudoku|quiz)\b/i;
+export const NOISE = /\b(horoscope|crossword|wordle|connections hints?|coupons?|promo codes?|sponsored|best deals?|deals? of the day|% off|gift guide|lottery|sudoku|quiz|should you buy|better buy|millionaire[- ]maker|price prediction|stocks? to buy|moneyist|binge-watch|how to watch|ways to watch)\b|^prediction:/i;

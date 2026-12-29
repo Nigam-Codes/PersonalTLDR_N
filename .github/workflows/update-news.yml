@@ -2,7 +2,7 @@ name: Update news
 on:
   push:
     branches: [claude/tldr-news-dashboard-cyhgkw]
-    paths: [scripts/fetch-news.mjs, config/**]
+    paths: [scripts/fetch-news.mjs, config/**, assets/core.js]
 permissions:
   contents: write
 jobs:
@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: {node-version: 22}
       - run: node scripts/fetch-news.mjs --raw raw.json
       - run: |
-          gzip -9 raw.json
+          gzip -9f raw.json
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add data raw.json.gz && git commit -m "Development snapshot" && git push

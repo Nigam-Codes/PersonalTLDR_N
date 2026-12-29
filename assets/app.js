@@ -39,6 +39,7 @@ if (!S.tags) { // first run, or coming from the previous version of the page
 }
 if (!S.watch) S.watch = [...new Set(old("wl", ["NVDA", "AMD", "TSLA", "MSFT", "AAPL", "META", "OpenAI", "SpaceX"]).map(x => x === "NVIDIA" ? "NVDA" : x))];
 for (const w of Object.keys(WIDGETS)) if (!S.widgets.includes(w)) S.widgets.push(w);
+if (!S.seenAt) S.seenAt = Date.now() - 2 * H; // a first visit starts with a short list, not the whole archive
 const save = () => { try { localStorage.setItem("tldr_v2", JSON.stringify(S)); } catch { toast("This browser is out of storage, so the change may not be kept."); } };
 const follows = t => S.tags.some(x => tagKey(x) === tagKey(t));
 
@@ -207,7 +208,7 @@ function top() {
     $("#top").innerHTML = `<button class="ib menu" data-do="menu" aria-label="Open sections">${ic("menu")}</button><a class="brand" href="#/home"><i><b></b><b></b><b></b></i>TLDR <span>Intelligence</span></a>
     <form class="search" role="search">${ic("search")}<input id="q" type="search" placeholder="Search stories, companies, places, tags" aria-label="Search" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><div id="sug"></div></form><div class="tools" id="tools"></div>`;
   }
-  $("#tools").innerHTML = `<button class="fresh ${st} ${busy ? "spin" : ""}" data-do="refresh" title="Get the latest now" aria-label="${label}. Refresh now"><span>${label}</span>${ic("refresh")}</button>
+  $("#tools").innerHTML = `<button class="fresh ${st} ${busy ? "spin" : ""}" data-do="refresh" title="${N.at ? `Full collection ${ago(N.at)} ago${liveAt ? `, live sources checked at ${clock(liveAt)}` : ""}. ` : ""}Get the latest now" aria-label="${label}. Refresh now"><span>${label}</span>${ic("refresh")}</button>
     <button class="ib" data-do="alerts" aria-label="${plural(alerts, "new story", "new stories")} for your tags">${ic("bell")}${alerts ? `<span class="n">${alerts > 99 ? "99+" : alerts}</span>` : ""}</button>
     <button class="ib cust" data-do="customize" aria-label="Customize">${ic("sliders")}</button><button class="btn p" data-go="brief">${ic("brief")}Morning Brief</button>`;
 }
@@ -292,7 +293,7 @@ const W = {
     const l = [...terms.map(t => ({ t: t.t, n: t.outlets })), ...[...m].map(([t, o]) => ({ t, n: o.size }))].sort((a, b) => b.n - a.n).slice(0, 9), mx = l[0]?.n || 1;
     return l.length && `<h2>${WIDGETS.trending} <small>by outlets</small></h2>` + l.map(x => `<button class="r tb" style="--w:${Math.round(x.n / mx * 100)}%" data-go="tag" data-a="${esc(x.t)}"><span class="g">${esc(x.t)}</span><span class="mono dim">${x.n}</span></button>`).join("");
   },
-  latest() { const l = [...visible()].sort((a, b) => b.p - a.p).slice(0, 7); return l.length && `<h2>${WIDGETS.latest} <button data-do="alllatest">See all</button></h2>` + l.map(s => `<button class="lt" data-story="${s.id}"><time>${clock(s.p)}</time><span>${esc(s.t)}</span></button>`).join(""); },
+  latest() { const l = [...visible()].sort((a, b) => b.p - a.p).slice(0, 7); return l.length && `<h2>${WIDGETS.latest} <button data-do="alllatest">See all</button></h2>` + l.map(s => `<button class="lt" data-story="${s.id}"><time>${ago(s.p)}</time><span>${esc(s.t)}</span></button>`).join(""); },
   watch() { return `<h2>${WIDGETS.watch} <button data-do="watch">Edit</button></h2>` + (S.watch.map(w => quote(w) ? qRow(quote(w)) : `<button class="q" data-go="tag" data-a="${esc(w)}" style="grid-template-columns:1fr auto"><span><b>${esc(w)}</b></span><span class="pr dim">${plural(tagged(w).length, "story", "stories")}</span></button>`).join("") || `<p class="dim">Add companies to follow their price and news.</p>`); },
   companies() { const m = {}; for (const s of visible()) for (const g of s.g) { const e = ENTITIES.find(e => e.tag === g); if (e?.kind === "c") m[g] = (m[g] || 0) + 1; } const l = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 9); return l.length && `<h2>${WIDGETS.companies} <small>stories</small></h2>` + l.map(([g, n]) => { const q = quote(knownTag(g)?.sym); return `<button class="r" data-go="tag" data-a="${esc(g)}"><span class="g">${esc(g)}</span>${q ? chg(q) : ""}<span class="mono dim">${n}</span></button>`; }).join(""); },
   map() {
